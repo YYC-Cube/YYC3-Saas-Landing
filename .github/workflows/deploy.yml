@@ -18,18 +18,19 @@ concurrency:
 
 jobs:
   build:
+    if: github.server_url == 'https://github.com'  # Pages/浏览器/镜像系 action 只在 GitHub 侧
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
         with:
           version: 9
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           # Node 22：测试直接导入 .ts，依赖原生类型擦除（Node 20 不支持）
           node-version: 22
@@ -64,7 +65,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.server_url == 'https://github.com'
+
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
